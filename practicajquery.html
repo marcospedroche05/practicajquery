@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>PRACTICA JQUERY</h1>
+    <select id="desplegable">
+      <option>SELECCIONE CURSO</option>
+    </select>
+    <div id="infoAlumno"></div>
+    <ul id="listaAlumnos"></ul>
+    <script src="JS/jquery-3.7.1.js"></script>
+    <script>
+      var url = "https://apiejemplos.azurewebsites.net/";
+      var requestgetyears = "api/Alumnos/Cursos";
+      $(document).ready(function () {
+        $.getJSON(url + requestgetyears, function (data) {
+          $.each(data, function (index, year) {
+            var opcion = $("<option>");
+            opcion.val(year);
+            opcion.text(year);
+            $("#desplegable").append(opcion);
+          });
+        });
+
+        $("#desplegable").change(function () {
+          muestraAlumnos();
+        });
+      });
+      function muestraAlumnos() {
+        var curso = parseInt($("#desplegable").val());
+        var requestgetAlumnosYear = "api/Alumnos/FiltrarCurso/" + curso;
+        $("#infoAlumno").html("");
+        $("#listaAlumnos").html("");
+        $.getJSON(url + requestgetAlumnosYear, function (data) {
+          $.each(data, function (index, alumno) {
+            var fila = $("<li>");
+            fila.text(alumno.nombre + " " + alumno.apellidos);
+            var boton = $("<button>");
+            boton.text("Detalles");
+            $(boton).click(function () {
+              var html = "";
+              html += `<h1>${alumno.nombre} ${alumno.apellidos}</h1>`;
+              html += `<h1>IdAlumno: ${alumno.idAlumno}</h1>`;
+              html += `<img src="${alumno.imagen}" style="width: 250px"/>`;
+              $("#infoAlumno").html(html);
+            });
+            fila.append(boton);
+            $("#listaAlumnos").append(fila);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
